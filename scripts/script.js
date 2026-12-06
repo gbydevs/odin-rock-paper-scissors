@@ -1,5 +1,7 @@
 console.log(" ---- Rock Paper Scissors Game Designed By Gideon -----\n\n");
 
+const WINNING_SCORE = 5;
+
 function getComputerChoice() {
   const randomNum = Math.random();
 
@@ -11,37 +13,63 @@ function getComputerChoice() {
     return "scissors";
   }
 }
+
 let humanScore = 0;
 let computerScore = 0;
+let gameOver = false;
 
-function playRound(lowerHumanChoice, computerChoice) {
-  if (lowerHumanChoice === computerChoice) {
-    console.log(`It's a tie! You both chose ${lowerHumanChoice}`);
-  } else if (
-    (lowerHumanChoice === "rock" && computerChoice === "scissors") ||
-    (lowerHumanChoice === "paper" && computerChoice === "rock") ||
-    (lowerHumanChoice === "scissors" && computerChoice === "paper")
-  ) {
-    console.log(`You win! ${lowerHumanChoice} beats ${computerChoice}.`);
-    humanScore++;
-  } else {
-    console.log(`You lose! ${computerChoice} beats ${lowerHumanChoice}`);
-    computerScore++;
-  }
+const results = document.querySelector("#results");
+const winner = document.querySelector(".winner");
+const buttons = document.querySelectorAll("#choices button");
 
-  console.log(`
-    Human Score: ${humanScore}\n
-    Computer Score: ${computerScore}`);
+if (results) {
+  results.style.color = "blue";
+  results.style.whiteSpace = "pre-line";
 }
 
-const buttons = document.querySelectorAll("#choices button");
+function playRound(humanChoice, computerChoice) {
+  if (gameOver) return;
+
+  let roundMessage = "";
+
+  if (humanChoice === computerChoice) {
+    roundMessage = `It's a tie! You both chose ${humanChoice}.`;
+  } else if (
+    (humanChoice === "rock" && computerChoice === "scissors") ||
+    (humanChoice === "paper" && computerChoice === "rock") ||
+    (humanChoice === "scissors" && computerChoice === "paper")
+  ) {
+    humanScore++;
+    roundMessage = `You win! ${humanChoice} beats ${computerChoice}.`;
+  } else {
+    computerScore++;
+    roundMessage = `You lose! ${computerChoice} beats ${humanChoice}.`;
+  }
+
+  if (results) {
+    results.textContent = `${roundMessage}\nHuman Score: ${humanScore}\nComputer Score: ${computerScore}`;
+  }
+
+  if (humanScore === WINNING_SCORE || computerScore === WINNING_SCORE) {
+    gameOver = true;
+    buttons.forEach((btn) => (btn.disabled = true));
+
+    if (winner) {
+      winner.textContent =
+        humanScore === WINNING_SCORE
+          ? `You won the match with a score of ${humanScore}!`
+          : `The computer won the match with a score of ${computerScore}.`;
+    }
+  }
+}
 
 buttons.forEach((button) => {
   button.addEventListener("click", () => {
-    const humanSelection = button.dataset.choice.toLowerCase();
+    if (gameOver) return;
+    const humanSelection = button.dataset.choice?.toLowerCase();
     if (!humanSelection) return;
-    const computerSelection = getComputerChoice();
 
+    const computerSelection = getComputerChoice();
     playRound(humanSelection, computerSelection);
   });
 });
